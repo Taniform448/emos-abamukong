@@ -55,9 +55,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
         <div
           className={cn(
             'mt-6',
-            {
-              container: position === 'fullscreen' && !disableInnerContainer,
-            },
+
             captionClassName,
           )}
         >

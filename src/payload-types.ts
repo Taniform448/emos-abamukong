@@ -16,6 +16,9 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    teachings: Teaching;
+    ministries: Ministry;
+    books: Book;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -31,6 +34,9 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    teachings: TeachingsSelect<false> | TeachingsSelect<true>;
+    ministries: MinistriesSelect<false> | MinistriesSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -54,9 +60,9 @@ export interface Config {
   user: User & {
     collection: 'users';
   };
-  jobs?: {
+  jobs: {
     tasks: unknown;
-    workflows?: unknown;
+    workflows: unknown;
   };
 }
 export interface UserAuthOperations {
@@ -119,7 +125,7 @@ export interface Page {
       | null;
     media?: (string | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | SwiperWithSideText)[];
   meta?: {
     title?: string | null;
     image?: (string | null) | Media;
@@ -303,8 +309,70 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
-  position?: ('default' | 'fullscreen') | null;
+  position?: ('default' | 'fullscreen' | 'one-thirds' | 'two-thirds') | null;
+  columnLayout?: ('equal' | 'one-third-two-thirds' | 'two-thirds-one-third') | null;
+  size?: ('one-third' | 'half' | 'two-thirds' | 'full') | null;
   media: string | Media;
+  caption?: string | null;
+  contentSide?: {
+    enabled?: boolean | null;
+    contentPosition?: ('left' | 'right' | 'below') | null;
+    title?: string | null;
+    richText?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  mediaPosition?: ('first-column' | 'second-column') | null;
+  columnContent?: {
+    firstColumn?: {
+      title?: string | null;
+      richText?: {
+        root: {
+          type: string;
+          children: {
+            type: string;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      } | null;
+    };
+    secondColumn?: {
+      title?: string | null;
+      richText?: {
+        root: {
+          type: string;
+          children: {
+            type: string;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      } | null;
+    };
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -425,12 +493,11 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
+ * via the `definition` "SwiperWithSideText".
  */
-export interface FormBlock {
-  form: string | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
+export interface SwiperWithSideText {
+  title?: string | null;
+  description?: {
     root: {
       type: string;
       children: {
@@ -445,9 +512,214 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  swiper?:
+    | {
+        image: string | Media;
+        richText: {
+          root: {
+            type: string;
+            children: {
+              type: string;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        buttons?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?: {
+                  relationTo: 'pages';
+                  value: string | Page;
+                } | null;
+                url?: string | null;
+                label: string;
+                appearance?: ('default' | 'outline') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'formBlock';
+  blockType: 'swiperWithSideText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teachings".
+ */
+export interface Teaching {
+  id: string;
+  title: string;
+  type: 'video' | 'audio';
+  teachingTitle?: string | null;
+  file: string | Media;
+  duration?: string | null;
+  publishedDate?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ministries".
+ */
+export interface Ministry {
+  id: string;
+  name: string;
+  hero: {
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    richText?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    links?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?: {
+              relationTo: 'pages';
+              value: string | Page;
+            } | null;
+            url?: string | null;
+            label: string;
+            appearance?: ('default' | 'outline') | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    media?: (string | null) | Media;
+  };
+  type: 'ministry' | 'program';
+  subheader?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  featuredMedia?: (string | null) | Media;
+  mediaPosition?: ('left' | 'right' | 'fullWidth') | null;
+  mediaSlider?:
+    | {
+        media: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  contentColumns?:
+    | {
+        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        columnTitle?: string | null;
+        columnContent?: {
+          root: {
+            type: string;
+            children: {
+              type: string;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        columnMedia?: (string | null) | Media;
+        columnVideo?: (string | null) | Media;
+        mediaAlignment?: ('top' | 'left' | 'right' | 'bottom' | 'inline') | null;
+        id?: string | null;
+      }[]
+    | null;
+  startDate?: string | null;
+  layout?: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock)[] | null;
+  relatedMinistries?: (string | Ministry)[] | null;
+  meta?: {
+    title?: string | null;
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  coverImage?: (string | null) | Media;
+  status?: ('draft' | 'active' | 'inactive') | null;
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  year: number;
+  description?: string | null;
+  coverImage?: (string | null) | Media;
+  pdf: string | Media;
+  genre?: ('Non-fiction' | 'Biography' | 'Spiritual') | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: string;
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -615,29 +887,6 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects".
- */
-export interface Redirect {
-  id: string;
-  from: string;
-  to?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: string | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: string | Post;
-        } | null);
-    url?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -707,6 +956,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'teachings';
+        value: string | Teaching;
+      } | null)
+    | ({
+        relationTo: 'ministries';
+        value: string | Ministry;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: string | Book;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -847,7 +1108,35 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               position?: T;
+              columnLayout?: T;
+              size?: T;
               media?: T;
+              caption?: T;
+              contentSide?:
+                | T
+                | {
+                    enabled?: T;
+                    contentPosition?: T;
+                    title?: T;
+                    richText?: T;
+                  };
+              mediaPosition?: T;
+              columnContent?:
+                | T
+                | {
+                    firstColumn?:
+                      | T
+                      | {
+                          title?: T;
+                          richText?: T;
+                        };
+                    secondColumn?:
+                      | T
+                      | {
+                          title?: T;
+                          richText?: T;
+                        };
+                  };
               id?: T;
               blockName?: T;
             };
@@ -863,12 +1152,33 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        formBlock?:
+        swiperWithSideText?:
           | T
           | {
-              form?: T;
-              enableIntro?: T;
-              introContent?: T;
+              title?: T;
+              description?: T;
+              swiper?:
+                | T
+                | {
+                    image?: T;
+                    richText?: T;
+                    buttons?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                url?: T;
+                                label?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1037,6 +1347,208 @@ export interface UsersSelect<T extends boolean = true> {
   hash?: T;
   loginAttempts?: T;
   lockUntil?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teachings_select".
+ */
+export interface TeachingsSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  teachingTitle?: T;
+  file?: T;
+  duration?: T;
+  publishedDate?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ministries_select".
+ */
+export interface MinistriesSelect<T extends boolean = true> {
+  name?: T;
+  hero?:
+    | T
+    | {
+        type?: T;
+        richText?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                  };
+              id?: T;
+            };
+        media?: T;
+      };
+  type?: T;
+  subheader?: T;
+  description?: T;
+  featuredMedia?: T;
+  mediaPosition?: T;
+  mediaSlider?:
+    | T
+    | {
+        media?: T;
+        caption?: T;
+        id?: T;
+      };
+  contentColumns?:
+    | T
+    | {
+        size?: T;
+        columnTitle?: T;
+        columnContent?: T;
+        columnMedia?: T;
+        columnVideo?: T;
+        mediaAlignment?: T;
+        id?: T;
+      };
+  startDate?: T;
+  layout?:
+    | T
+    | {
+        cta?:
+          | T
+          | {
+              richText?: T;
+              links?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                          appearance?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        content?:
+          | T
+          | {
+              columns?:
+                | T
+                | {
+                    size?: T;
+                    richText?: T;
+                    enableLink?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                          appearance?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        mediaBlock?:
+          | T
+          | {
+              position?: T;
+              columnLayout?: T;
+              size?: T;
+              media?: T;
+              caption?: T;
+              contentSide?:
+                | T
+                | {
+                    enabled?: T;
+                    contentPosition?: T;
+                    title?: T;
+                    richText?: T;
+                  };
+              mediaPosition?: T;
+              columnContent?:
+                | T
+                | {
+                    firstColumn?:
+                      | T
+                      | {
+                          title?: T;
+                          richText?: T;
+                        };
+                    secondColumn?:
+                      | T
+                      | {
+                          title?: T;
+                          richText?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        archive?:
+          | T
+          | {
+              introContent?: T;
+              populateBy?: T;
+              relationTo?: T;
+              categories?: T;
+              limit?: T;
+              selectedDocs?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  relatedMinistries?: T;
+  meta?:
+    | T
+    | {
+        overview?: T;
+        title?: T;
+        image?: T;
+        description?: T;
+        preview?: T;
+      };
+  coverImage?: T;
+  status?: T;
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  title?: T;
+  author?: T;
+  year?: T;
+  description?: T;
+  coverImage?: T;
+  pdf?: T;
+  genre?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
